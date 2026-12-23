@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hastanede Egzersiz Yaptım, Peki Evde? - Pulmoner Rehabilitasyon Oyunu</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f0f4f8; color: #1e293b; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: white; max-width: 850px; width: 100%; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); padding: 30px; }
+        .badge { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; margin-bottom: 10px; }
+        .badge.alert { background: #fee2e2; color: #b91c1c; }
+        h1 { color: #0f172a; margin-top: 5px; font-size: 1.8rem; }
+        h2 { color: #1e3a8a; font-size: 1.3rem; margin-top: 0; }
+        .story-box { background: #f8fafc; border-left: 5px solid #0284c7; padding: 18px; border-radius: 8px; margin: 20px 0; font-size: 1.05rem; line-height: 1.6; }
+        .story-box.obstacle { border-left-color: #dc2626; background: #fef2f2; }
+        .options { display: flex; flex-direction: column; gap: 12px; margin: 20px 0; }
+        .option-btn { text-align: left; background: #ffffff; border: 2px solid #cbd5e1; padding: 16px; border-radius: 10px; font-size: 1rem; cursor: pointer; transition: all 0.2s; line-height: 1.5; color: #1e293b; }
+        .option-btn:hover { border-color: #0284c7; background: #f0f9ff; }
+        .option-btn.selected-correct { border-color: #16a34a; background: #dcfce7; font-weight: 600; }
+        .option-btn.selected-wrong { border-color: #dc2626; background: #fee2e2; }
+        .feedback { display: none; margin-top: 20px; padding: 20px; border-radius: 10px; line-height: 1.6; font-size: 1rem; }
+        .feedback.correct { background: #f0fdf4; border: 1px solid #86efac; color: #14532d; }
+        .feedback.wrong { background: #fef2f2; border: 1px solid #fca5a5; color: #7f1d1d; }
+        .nav-btn { background: #0284c7; color: white; border: none; padding: 14px 28px; border-radius: 8px; font-size: 1.05rem; font-weight: bold; cursor: pointer; margin-top: 20px; float: right; }
+        .nav-btn:hover { background: #0369a1; }
+        .progress-bar { width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #0284c7; transition: width 0.3s; }
+        .summary-list { padding-left: 20px; line-height: 1.8; font-size: 1.1rem; }
+        .clearfix::after { content: ""; clear: both; display: table; }
+    </style>
+</head>
+<body>
+
+<div class="container clearfix">
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div id="game-area"></div>
+</div>
+
+<script>
+const steps = [
+    {
+        badge: "Giriş & Ana Soru",
+        title: "Hastanede Egzersiz Yaptım, Peki Evde?",
+        story: "<strong>Hasta Profili (Ahmet Bey, 64 yaş):</strong> KOAH tanılı Ahmet Bey, hastanedeki 8 haftalık pulmoner rehabilitasyon programını başarıyla tamamladı. 3. katta asansörsüz bir apartmanda oturuyor. En büyük hedefi mahallede arkadaşlarıyla yürüyüş yapmak ve torunuyla parkta vakit geçirmek.<br><br><strong>Göreviniz:</strong> Ahmet Bey'in hastanedeki kazanımlarını evde koruması için önce ona uygun günlük yaşam planını seçin, ardından karşısına çıkacak günlük yaşam engellerine göre planını güncelleyin!",
+        question: "Oyuna başlamaya hazır mısınız?",
+        options: [],
+        isIntro: true
+    },
+    {
+        badge: "Karar Anı 1: Günlük Yaşam Planı Seçimi",
+        title: "Eve Dönüş İçin Hangi Plan Uygun?",
+        story: "Ahmet Bey sabahları hafif balgam çıkarıyor, öğleden sonraları kendini daha enerjik hissediyor ve haftanın 3 günü torununa bakıyor. Evde düzenli egzersiz yapması için iki plan hazırlandı.",
+        question: "Ahmet Bey'in hedefine ve günlük rutinine en uygun başlangıç planı hangisidir?",
+        options: [
+            {
+                text: "A) Hastanedeki yüksek tempoyu kaybetmemek için her sabah kalkar kalkmaz 45 dakika kesintisiz tempolu yürüyüş ve ağır direnç egzersizleri yapmak.",
+                correct: false,
+                reason: "<strong>Yanlış Seçim:</strong> Sabahları sekresyon (balgam) yoğunluğu fazla olabilir ve hastaneden yeni çıkan bir hastaya aniden yüksek şiddetli yüklenme yapmak aşırı nefes darlığına ve programdan kopmaya yol açar. Plan kişinin rutinine ve enerjik olduğu saatlere uymalıdır."
+            },
+            {
+                text: "B) Kendini daha enerjik hissettiği öğleden sonra saatlerinde, torununa bakmadığı günlerde haftada 3-4 gün 20-30 dakikalık açık hava yürüyüşü ve hafif kuvvetlendirme egzersizleri planlamak.",
+                correct: true,
+                reason: "<strong>Doğru Seçim!</strong> Sürdürülebilir bir ev programı hastanın günlük rutinine, sosyal hedeflerine (torunuyla vakit geçirme, dışarıda yürüme) ve semptomlarının en hafif olduğu zaman dilimine göre kişiselleştirilmelidir."
+            }
+        ]
+    },
+    {
+        badge: "Engel Kartı 1: Asansörsüz Apartmanda Merdiven Kullanımı",
+        isObstacle: true,
+        title: "Sürpriz Engel: Merdivenlerde Nefes Darlığı!",
+        story: "<strong>Yeni Durum:</strong> Stabil dönemdeki Ahmet Bey 3. katta, asansörsüz bir apartmanda oturuyor. Dışarıdaki yürüyüşünü tamamlayıp eve dönerken merdivenlerde erken nefes darlığı yaşıyor ve daire kapısına ulaşmakta zorlanıyor.",
+        question: "Bu hastanın yaşam planında aşağıdaki uyarlamalardan hangisi doğrudur?",
+        options: [
+            {
+                text: "A) Düşme ve alevlenme riskini önlemek için dışarı yürüyüşlerini şimdilik iptal edip programı yalnızca ev içi oturarak yapılan egzersizlerle sınırlamak, merdiven kullanımını mümkün olduğunca bırakmak.",
+                correct: false,
+                reason: "<strong>Neden Yanlış?</strong><br>• <em>Aşırı kısıtlama ve dekondisyon:</em> Stabil bir hastayı merdivenden ve dışarı yürüyüşünden tamamen çekmek, fiziksel kondisyonun ve kas kuvvetinin hızla düşmesine (dekondisyon) yol açar.<br>• <em>Psikososyal etki:</em> 'Merdiven benim için tehlikeli' algısını pekiştirerek hareket korkusu ve sosyal izolasyon yaratır."
+            },
+            {
+                text: "B) Dururken burundan nefes alıp 1–2 basamak çıkarken büzük dudak solunumu ile vermek, ara sahanlıklarda aşırı yorulmayı beklemeden kısa molalar vererek yürüyüş planını sürdürmek.",
+                correct: true,
+                reason: "<strong>Neden Doğru?</strong><br>• <em>Doğru solunum mekaniği ve tempo kontrolü (pacing):</em> Efor anında büzük dudak solunumu ile yavaşça nefes vermek solunum yollarını açık tutar, hava hapsini azaltır.<br>• <em>Proaktif dinlenme:</em> Şiddetli nefes darlığı gelişmeden ara sahanlıklarda kısa mola vermek toparlanma süresini kısaltır ve paniği önler.<br>• <em>İşlevsel bağımsızlık:</em> Günlük aktiviteden kaçınmak yerine onu güvenli hale getirerek sosyal hayata katılımı destekler."
+            },
+            {
+                text: "C) Zorlanılan süreyi en aza indirmek için her katta derin bir nefes alıp tutarak basamakları hızlıca çıkmak, ritmi bozmamak adına ara sahanlıklarda durmadan doğrudan daire kapısında dinlenmek.",
+                correct: false,
+                reason: "<strong>Neden Yanlış?</strong><br>• <em>Nefes tutma (Valsalva etkisi) ve hava hapsi:</em> Hızlı çıkarken nefesi tutmak göğüs içi basıncı artırır, karbondioksit atılımını engelleyerek dinamik hiperinflasyonu tetikler.<br>• <em>Yüksek metabolik yük ve güvenlik riski:</em> Hızlı tempo oksijen tüketimini aniden yükseltir; dinlenmeyi tükenmişlik anına ertelemek desatürasyon ve düşme riskini artırır."
+            }
+        ]
+    },
+    {
+        badge: "Engel Kartı 2: Soğuk Algınlığı ve Akut Belirtiler",
+        isObstacle: true,
+        title: "Sürpriz Engel: Ateş ve Balgam Artışı!",
+        story: "<strong>Yeni Durum:</strong> Ev programını düzenli sürdüren Ahmet Bey soğuk algınlığı belirtileri (burun akıntısı, boğaz ağrısı ve artan öksürük) yaşamaya başlıyor. Son iki gündür hafif ateşi (38 °C) var, balgam miktarı artmış ve normalde rahat yürüdüğü mesafede beklenenden erken nefes darlığı hissediyor.",
+        question: "Bu hastanın yaşam planında aşağıdaki uyarlamalardan hangisi doğrudur?",
+        options: [
+            {
+                text: "A) 'Ara verirsem kondisyonum kaybolur, terleyerek atarım' düşüncesiyle mevcut yürüyüş ve kuvvetlendirme programına aynı şiddette devam etmek, nefes darlığı arttıkça kurtarıcı inhaleri daha sık kullanmak.",
+                correct: false,
+                reason: "<strong>Neden Yanlış?</strong><br>• <em>Enfeksiyon ve ateş varken yüksek efor riski:</em> Ateş ve kötüleşen solunum belirtileri mevcutken normal şiddette çalışmak oksijen ihtiyacını artırarak alevlenmeyi ağırlaştırır.<br>• <em>Semptom maskeleme:</em> Enfeksiyonu araştırmadan kurtarıcı inhaleri artırmak tıbbi değerlendirmeyi geciktirir."
+            },
+            {
+                text: "B) 'Altı üstü basit bir soğuk algınlığıdır' diyerek hekimle iletişime geçmeden tam yatak istirahatine geçmek; ateş düştüğü gün ise önceki kaybı kapatmak için doğrudan hastalık öncesi egzersiz süre ve şiddetinden programa devam etmek.",
+                correct: false,
+                reason: "<strong>Neden Yanlış?</strong><br>• <em>Değerlendirmenin gecikmesi:</em> Olağandışı nefes darlığı ve balgam artışı varken hekime haber vermemek alevlenmenin ilerlemesine yol açabilir.<br>• <em>Tam hareketsizlik ve ani yüklenme:</em> Uzun tam yatak istirahati sekresyon birikimini kolaylaştırır; hastalık sonrası doğrudan eski şiddete sıçramak dispne atağını tetikler."
+            },
+            {
+                text: "C) Ateş, balgam artışı ve olağandan farklı nefes darlığı enfeksiyon ya da akut alevlenme bulgusu olabileceğinden yürüyüş ve kuvvetlendirme eğitimine geçici ara verip hekime başvurmak; reçeteli ilaçlarını ve sıvı alımını aksatmamak, ateş düşüp akut semptomlar gerilediğinde düşük şiddetten başlayarak programa kademeli dönmek.",
+                correct: true,
+                reason: "<strong>Neden Doğru?</strong><br>• <em>Güvenlik sınırı ve kırmızı bayraklar:</em> Kronik akciğer hastalarında ateş ve artan nefes darlığı egzersiz için durdurma kriteridir; hekim değerlendirmesi gerekir.<br>• <em>Tedavi ve hidrasyon:</em> İlaçlara devam etmek ve sıvı alımı balgamın temizlenmesine yardımcı olur.<br>• <em>Kademeli geri dönüş:</em> Akut belirtiler geriledikten sonra düşük şiddetten başlamak kardiyopulmoner sisteme aşırı yük binmesini önler.<br><br><em>(Eğitmen Notu: Ateş ve göğüs/balgam artışı olmaksızın yalnızca burun akıntısı gibi hafif 'boyun üstü' belirtilerde süre ve şiddet düşürülerek hafif aktiviteye devam edilebilir; ancak enfeksiyon/alevlenme bulgularında eğitime kesinlikle ara verilmelidir.)</em>"
+            }
+        ]
+    },
+    {
+        badge: "Özet & Eve Götürülecek Mesajlar",
+        title: "Oyundan Hatırlamamız Gereken 3 Temel Bilgi",
+        isSummary: true,
+        messages: [
+            "<strong>1. Kişiselleştirme ve Sürdürülebilirlik:</strong> Ev egzersiz programı hastanın günlük rutinine, enerjik olduğu saatlere ve sosyal hedeflerine uygun planlanmalıdır.",
+            "<strong>2. Aktiviteden Kaçınma Yerine Uyarlama (Pacing):</strong> Merdiven gibi zorlayıcı günlük aktiviteleri tamamen bırakmak dekondisyona yol açar; büzük dudak solunumu ve ara sahanlıklarda proaktif dinlenme ile aktivite güvenli hale getirilmelidir.",
+            "<strong>3. Kırmızı Bayrakları Tanıma ve Kademeli Dönüş:</strong> Ateş, balgam artışı ve olağandışı nefes darlığı akut alevlenme belirtisidir; egzersize ara verilip hekime başvurulmalı, iyileşme sonrası programa düşük şiddetten kademeli dönülmelidir."
+        ]
+    }
+];
+
+let currentStep = 0;
+
+function renderStep() {
+    const step = steps[currentStep];
+    const progress = ((currentStep + 1) / steps.length) * 100;
+    document.getElementById('progress').style.width = progress + '%';
+    
+    const area = document.getElementById('game-area');
+    let html = `<span class="badge ${step.isObstacle ? 'alert' : ''}">${step.badge}</span>`;
+    html += `<h1>${step.title}</h1>`;
+
+    if (step.isIntro) {
+        html += `<div class="story-box">${step.story}</div>`;
+        html += `<button class="nav-btn" onclick="nextStep()">Oyunu Başlat ➔</button>`;
+    } else if (step.isSummary) {
+        html += `<div class="story-box"><ul class="summary-list">`;
+        step.messages.forEach(msg => html += `<li>${msg}</li>`);
+        html += `</ul></div>`;
+        html += `<button class="nav-btn" onclick="restartGame()">Oyunu Tekrar Oyna ↺</button>`;
+    } else {
+        html += `<div class="story-box ${step.isObstacle ? 'obstacle' : ''}">${step.story}</div>`;
+        html += `<h2>${step.question}</h2>`;
+        html += `<div class="options" id="options-container">`;
+        step.options.forEach((opt, index) => {
+            html += `<button class="option-btn" onclick="selectOption(${index}, this)">${opt.text}</button>`;
+        });
+        html += `</div>`;
+        html += `<div class="feedback" id="feedback-box"></div>`;
+        html += `<button class="nav-btn" id="next-btn" style="display:none;" onclick="nextStep()">Sonraki Adıma Geç ➔</button>`;
+    }
+
+    area.innerHTML = html;
+}
+
+function selectOption(index, btnElement) {
+    const step = steps[currentStep];
+    const selected = step.options[index];
+    const buttons = document.querySelectorAll('.option-btn');
+    
+    buttons.forEach(b => {
+        b.classList.remove('selected-correct', 'selected-wrong');
+    });
+
+    const feedbackBox = document.getElementById('feedback-box');
+    feedbackBox.style.display = 'block';
+
+    if (selected.correct) {
+        btnElement.classList.add('selected-correct');
+        feedbackBox.className = 'feedback correct';
+        feedbackBox.innerHTML = selected.reason;
+        document.getElementById('next-btn').style.display = 'inline-block';
+    } else {
+        btnElement.classList.add('selected-wrong');
+        feedbackBox.className = 'feedback wrong';
+        feedbackBox.innerHTML = selected.reason + "<br><br><em>Sınıfça tekrar tartışıp doğru seçeneği işaretleyebilirsiniz.</em>";
+    }
+}
+
+function nextStep() {
+    if (currentStep < steps.length - 1) {
+        currentStep++;
+        renderStep();
+    }
+}
+
+function restartGame() {
+    currentStep = 0;
+    renderStep();
+}
+
+renderStep();
+</script>
+
+</body>
+</html>
